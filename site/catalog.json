@@ -5442,6 +5442,34 @@
       "pageCount": 345,
       "url": "https://raw.githubusercontent.com/science-vault/textbook-library/main/Lowerschool/Science/Science%20Quest%208.pdf",
       "coverSource": "Uploaded book cover or first available page"
+    },
+    {
+      "id": "book-a7e468e8f15df71a",
+      "title": "Pearson Science 8 - Activity Book",
+      "author": "Not specified",
+      "subject": "Science",
+      "subjectGroup": "Science",
+      "years": [
+        8
+      ],
+      "format": "PDF",
+      "added": "2026-11-19",
+      "url": "https://raw.githubusercontent.com/science-vault/textbook-library/main/Lowerschool/Science/A.B.8.pdf",
+      "sourcePath": "Lowerschool/Science/A.B.8.pdf"
+    },
+    {
+      "id": "book-5ebae089250f49c7",
+      "title": "Pearson Science 7",
+      "author": "Not specified",
+      "subject": "Science",
+      "subjectGroup": "Science",
+      "years": [
+        7
+      ],
+      "format": "PDF",
+      "added": "2026-11-19",
+      "url": "https://raw.githubusercontent.com/science-vault/textbook-library/main/Lowerschool/Science/Pearson%207%20Science.pdf",
+      "sourcePath": "Lowerschool/Science/Pearson 7 Science.pdf"
     }
   ]
 }
