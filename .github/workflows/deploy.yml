@@ -22,6 +22,8 @@ jobs:
           sparse-checkout: |
             site
             scripts
+      - name: Index newly uploaded textbooks
+        run: python3 scripts/build_catalog.py
       - name: Validate catalogue and behaviour
         run: |
           python3 scripts/validate.py

@@ -1,0 +1,33 @@
+"""Refresh uploaded textbooks from Git's file list while retaining curated metadata."""
+import hashlib,json,re,subprocess
+from pathlib import Path
+from urllib.parse import quote,unquote,urlsplit
+
+def build(root):
+ root=Path(root);path=root/'site/catalog.json';catalog=json.loads(path.read_text());books=catalog['books']
+ tree=subprocess.check_output(['git','ls-tree','-r','-l','-z','HEAD'],cwd=root).decode();files={}
+ for row in tree.split('\0'):
+  if not row:continue
+  meta,name=row.split('\t',1);mode,kind,sha,size=meta.split()
+  if kind=='blob' and Path(name).suffix.lower() in {'.pdf','.epub'} and not name.startswith(('site/','scripts/','.')):files[name]=(sha,int(size))
+ known=set();hashes=set()
+ for b in books:
+  name=b.get('sourcePath')
+  if not name and '/main/' in b.get('url',''):name=unquote(urlsplit(b['url']).path.split('/main/',1)[1])
+  if name in files:known.add(name);hashes.add(files[name][0])
+ added=[];duplicates=[]
+ for name,(sha,size) in sorted(files.items()):
+  if name in known or size==0:continue
+  if sha in hashes:duplicates.append(name);continue
+  p=Path(name);parts=p.parts;subject=next((x for x in parts if x in ['Physics','Chemistry','Biology','Human Biology','Science','Mathematics','HASS','English']),'Other')
+  years=[int(y) for y in re.findall(r'Year[ _-]*(\d{1,2})',name,re.I) if 1<=int(y)<=12]
+  title=re.sub(r'^\d{13}[_ -]*','',p.stem);title=re.sub(r'[_]+',' ',title);title=re.sub(r'\s+(?:EBOOK|ISBN|integration|COMPLETE|compressed).*$', '',title,flags=re.I).strip()
+  if p.name=='A.B.8.pdf':title='Pearson Science 8 - Activity Book';years=[8]
+  if p.name=='Pearson 7 Science.pdf':title='Pearson Science 7';years=[7]
+  try:date=subprocess.check_output(['git','log','-1','--format=%aI','--',name],cwd=root,text=True).strip()[:10]
+  except subprocess.CalledProcessError:date=''
+  b=dict(id='book-'+hashlib.sha256(name.encode()).hexdigest()[:16],title=title or p.stem,author='Not specified',subject=subject,subjectGroup='Science' if subject in ['Science','Physics','Chemistry','Biology','Human Biology'] else 'Mathematics' if subject=='Mathematics' else 'Humanities' if subject=='HASS' else subject,years=sorted(set(years)),format=p.suffix[1:].upper(),added=date,url='https://raw.githubusercontent.com/science-vault/textbook-library/main/'+quote(name),sourcePath=name)
+  books.append(b);hashes.add(sha);added.append(name)
+ path.write_text(json.dumps(catalog,indent=2,ensure_ascii=False)+'\n');print(f'{len(books)} textbooks; {len(added)} newly indexed; {len(duplicates)} duplicate uploads already covered')
+ return added
+if __name__=='__main__':build(Path(__file__).resolve().parents[1])
