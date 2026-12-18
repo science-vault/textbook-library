@@ -80,6 +80,6 @@ def group_split_books(books, site):
             description=f'{count} chapter files and {len(extras)} other textbook files.'
             if count else f'{len(extras)} available textbook files.',
             url=f'https://science-vault.github.io/textbook-library/chapters/{slug}.html',
-            partIds=[part['id'] for part in parts], relatedResources=chapters + extras,
+            partIds=sorted(part['id'] for part in parts), relatedResources=chapters + extras,
         ))
     return standalone
